@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add Research Paper</title>
+  <!-- Quill CSS -->
+  <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+  <!-- KaTeX CSS/JS for math preview -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <!-- Quill.js -->
+  <script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      background: #161723;
+      color: #ececff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 2em auto 4em;
+      max-width: 720px;
+      padding: 0 12px;
+      line-height: 1.5;
+    }
+    h2 {
+      text-align: center;
+      font-weight: 700;
+      font-size: 2.2rem;
+      letter-spacing: 1.2px;
+      margin-bottom: 1.5em;
+      color: #95a2ff;
+      text-shadow: 0 0 16px #6477fd90;
+    }
+    form {
+      background: #23243b;
+      border-radius: 15px;
+      box-shadow: 0 0 32px #3c37a233;
+      padding: 30px 33px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2em;
+    }
+    label {
+      font-weight: 600;
+      color: #b2bdffcc;
+      margin-bottom: .44em;
+      user-select: none;
+      display: block;
+    }
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.62em 0.85em;
+      background: #212239;
+      color: #e5ecff;
+      border: 1.7px solid #4256a9;
+      border-radius: 7.5px;
+      font-size: 1.04rem;
+      transition: border-color 0.22s, box-shadow 0.22s;
+      font-family: inherit;
+      margin-bottom: .2em;
+    }
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #7f7fff;
+      background: #2f3157;
+      color: #f9f9ff;
+    }
+    /* File input  */
+    input[type="file"] {
+      padding: 7px 6px 6px;
+      cursor: pointer;
+      background: #29295d;
+      border-color: #4f5999;
+      color: #c8c8ee;
+    }
+    /* Image previews, cover */
+    #preview,
+    #bannerPreview,
+    #imgContentPreview,
+    #coverPreview {
+      max-width: 96%;
+      max-height: 164px;
+      margin: 10px 0 2px 0;
+      border-radius: 11px;
+      box-shadow: 0 0 16px #7080ff95;
+      object-fit: contain;
+      display: none;
+      user-select: none;
+      border: 2px solid #4e57a1;
+      background: #23234f;
+    }
+    /* Quill editor */
+    #quillEditor {
+      background: #1c202c;
+      border-radius: 7px;
+      color: #e8e8ff;
+      min-height: 146px;
+      box-shadow: inset 0 0 12px #4256a970;
+      font-size: 1rem;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+    /* Math & Table previews */
+    #mathPreview,
+    #tablePreview {
+      margin: 0.5em 0 1.2em;
+      background: #232857;
+      color: #e2eaff;
+      border-radius: 7px;
+      padding: 0.65em 1em;
+      min-height: 2.4em;
+      box-shadow: 0 0 8px #6e77ffa1 inset;
+      font-family: 'Cambria Math', serif;
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    /* Chip input area */
+    .chip-area {
+      margin-bottom: 0.45em;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #4353da;
+      color: #fff;
+      border-radius: 17px;
+      padding: 6px 14px;
+      font-size: 1em;
+      font-weight: 500;
+      box-shadow: 0 1px 8px #5c56ff40;
+    }
+    .chip .fa-xmark {
+      background: #2a2559;
+      border-radius: 50%;
+      padding: 2px;
+      font-size: .98em;
+      cursor: pointer;
+      margin-left: 2px;
+      color: #fff;
+      transition: background .13s;
+    }
+    .chip .fa-xmark:hover {
+      background: #f55;
+      color: #fff;
+    }
+    /* Category autocomplete */
+    .autocomplete-wrap {
+      position: relative;
+      background: #212239;
+      border-radius: 6px;
+    }
+    #catInput {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      outline: none;
+      color: #d7deff;
+      font-size: 1em;
+      width: 98%;
+      padding: 6px 0;
+      margin-left: 3px;
+    }
+    .cat-suggestions {
+      position: absolute;
+      left: 0; right: 0;
+      top: 105%;
+      background: #242759;
+      color: #b5d3ff;
+      border: 1.3px solid #4256a9;
+      border-radius: 0 0 7px 7px;
+      z-index: 10;
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: .99em;
+    }
+    .cat-suggestions div {
+      padding: 7px 17px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .cat-suggestions div:hover {
+      background: #5564b7;
+      color: #fff;
+    }
+    /* Undo toast */
+    .toast {
+      visibility: hidden;
+      opacity: 0;
+      min-width: 270px;
+      background: #54e29d;
+      color: #01543b;
+      text-align: left;
+      border-radius: 10px;
+      padding: 14px 25px 14px 16px;
+      position: fixed;
+      z-index: 90;
+      top: 30px;
+      right: 40px;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 8px 28px #54e29d65;
+      transition: opacity 0.3s, visibility 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .undo-btn {
+      margin-left: 20px;
+      background: #fff;
+      color: #10a37f;
+      font-weight: 700;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 17px;
+      cursor: pointer;
+      font-size: .98em;
+      box-shadow: 0 2px 13px #baffec4d;
+      transition: background 0.18s, color .14s;
+    }
+    .undo-btn:hover {
+      background: #10a37f;
+      color: #fff;
+    }
+    /* Live preview card */
+    .preview-card {
+      margin: 2.5em auto 0.7em auto;
+      background: #2b2346;
+      border-radius: 15px;
+      box-shadow: 0 4px 28px #9ba8fa36;
+      color: #ebedff;
+      padding: 22px 28px;
+      width: 100%;
+      max-width: 440px;
+      animation: fadeInUp 0.4s;
+      font-size: 1.01em;
+    }
+    .preview-title {
+      font-weight: 700;
+      font-size: 1.13em;
+      color: #7bacff;
+      margin: 0 0 4px 0;
+    }
+    .preview-label {
+      color: #6785ea; font-weight: 500; margin-right: 10px;
+    }
+    .preview-chips {
+      margin: 7px 0 10px 0;
+      display: flex;
+      gap: 6px; flex-wrap: wrap;
+    }
+    .preview-chip {
+      background: #4663be;
+      color: #fff;
+      padding: 2px 10px 2px 9px;
+      border-radius: 13px;
+      font-size: .98em;
+      font-weight: 500;
+      margin-right: 4px;
+    }
+    .preview-cover {
+      margin-top: 11px;
+      max-width: 120px;
+      border-radius: 9px;
+      box-shadow: 0 0 16px #6b7bffa9;
+      background: #23225e;
+    }
+    /* Responsive */
+    @media (max-width: 750px) {
+      body {max-width:99vw;}
+      form {padding: 22px 4vw 28px 4vw;}
+      .preview-card {padding: 18px 6vw;}
+    }
+    @keyframes fadeInUp {
+      from { opacity:0; transform: translateY(18px);}
+      to   { opacity:1; transform:none;}
+    }
+  </style>
+</head>
+<body>
+  <h2>Add Research Paper</h2>
+  <form id="paperForm" autocomplete="off">
+    <label>Paper ID: <input name="pid" required autocomplete="off" /></label>
+    <label>Topic: <input name="tp" required autocomplete="off" /></label>
+    <label>Main Title: <input name="mt" required autocomplete="off" /></label>
+    <label>Date: <input type="date" name="dt" required /></label>
+    <label>Auto Year: <input type="number" id="yearInput" min="1900" max="2099" placeholder="Year" /></label>
+    <label>Cover Image: <input type="file" id="coverInput" accept="image/*" /></label>
+    <img id="coverPreview" alt="Cover Preview" style="display: none;" />
+    <label>Paper Title: <input name="title" required autocomplete="off" /></label>
+    <label>Categories:</label>
+      <div class="chip-area" id="catChips"></div>
+      <div class="autocomplete-wrap">
+        <input type="text" id="catInput" placeholder="Type category and press Enter" autocomplete="off"/>
+        <div id="catSuggest" class="cat-suggestions"></div>
+      </div>
+    <label>Abstract/Description:</label>
+    <textarea id="abstractInput" rows="3" maxlength="600" placeholder="Write abstract or description..."></textarea>
+    <label>Banner Image: <input type="file" id="Bimg" accept="image/*" /></label>
+    <img id="bannerPreview" alt="Banner Image Preview" />
+    <label>Display Image: <input type="file" id="imgInput" accept="image/*" /></label>
+    <img id="preview" alt="Display Image Preview" />
+    <!-- Block selection and add -->
+    <label>Content Type:
+      <select id="contentType">
+        <option value="rich">Sub Title & Content</option>
+        <option value="math">Mathematical Formula</option>
+        <option value="img">Image</option>
+        <option value="table">Table</option>
+      </select>
+    </label>
+    <button type="button" id="addBlockBtn">Add Block</button>
+    <!-- Rich Text Block -->
+    <div id="richContentBlock" style="display:none;">
+      <label>Sub Title: <input id="subTitle" type="text" autocomplete="off" /></label>
+      <label>Content:</label>
+      <div id="quillEditor" style="height: 150px;"></div>
+    </div>
+    <!-- Math Block -->
+    <div id="mathBlock" style="display:none;">
+      <label>Formula: <input id="mathInput" type="text" autocomplete="off" /></label>
+      <div id="mathPreview" aria-live="polite"></div>
+    </div>
+    <!-- Image Content Block -->
+    <div id="imgBlock" style="display:none;">
+      <label>Upload Image: <input type="file" id="imgContentInput" accept="image/*" /></label>
+      <img id="imgContentPreview" alt="Content Image Preview" />
+    </div>
+    <!-- Table Block -->
+    <div id="tableBlock" style="display:none;">
+      <label>Table (CSV format)</label>
+      <textarea
+        id="tableInput"
+        rows="4"
+        placeholder="Header1,Header2&#10;Row1Col1,Row1Col2"
+        autocomplete="off"
+      ></textarea>
+      <div id="tablePreview"></div>
+    </div>
+    <!-- List of Added Blocks -->
+    <div id="blocksList" aria-live="polite" aria-label="List of added content blocks"></div>
+    <button type="submit">Add Paper</button>
+  </form>
+  <div class="preview-card" id="livePreview" style="display:none;"></div>
+  <div id="msg" role="alert" aria-live="assertive"></div>
+  <div id="toast" class="toast"></div>
+  <script>
+    // --- Quill Editor ---
+    var quill = new Quill("#quillEditor", {
+      theme: "snow",
+      modules: {
+        toolbar: [
+          [{ header: [1, 2, false] }],
+          ["bold", "italic", "underline"],
+          ["link", "blockquote", "code-block"],
+          [{ list: "ordered" }, { list: "bullet" }],
+          ["clean"],
+        ],
+      },
+    });
+
+    // --- Year auto-suggest ---
+    let yInput = document.getElementById("yearInput");
+    yInput.value = new Date().getFullYear();
+
+    // --- Abstract & cover ---
+    let absInput = document.getElementById("abstractInput");
+
+    // --- Categories as chips with autocomplete ---
+    const commonCategories = [
+      "Artificial Intelligence", "Machine Learning", "Physics", "Mathematics", "Biology", "Robotics", "Data Science", "Engineering", "Ecology", "Chemistry", "Literature", "Cybersecurity", "Other"
+    ];
+    let categories = [];
+    let catInput = document.getElementById("catInput");
+    let catSuggest = document.getElementById("catSuggest");
+    let catChips = document.getElementById("catChips");
+    function refreshChips() {
+      catChips.innerHTML = categories.map((cat,idx)=>
+        `<span class="chip">${cat} <i class="fa-solid fa-xmark" onclick="removeChip(${idx})"></i></span>`
+      ).join('');
+      updatePreview();
+    }
+    window.removeChip = function(idx) {
+      categories.splice(idx,1);
+      refreshChips();
+    };
+    function showSuggest(val) {
+      let v = val.trim().toLowerCase();
+      if(!v) {catSuggest.innerHTML="";catSuggest.style.display="none";return;}
+      let suggestions = commonCategories.filter(cat=>
+        cat.toLowerCase().startsWith(v) && !categories.includes(cat)
+      );
+      catSuggest.innerHTML = suggestions.map(cat=>
+        `<div onclick="selectSuggest('${cat.replace(/'/g,"\\'")}')">${cat}</div>`
+      ).join('');
+      catSuggest.style.display = suggestions.length?"block":"none";
+    }
+    window.selectSuggest = function(cat) {
+      if(!categories.includes(cat)) {
+        categories.push(cat);
+        catInput.value = '';
+        catSuggest.innerHTML = '';
+        refreshChips();
+      }
+      updatePreview();
+    }
+    catInput.addEventListener("input", function(e){
+      showSuggest(this.value);
+    });
+    catInput.addEventListener("keydown", function(e){
+      if(e.key==="Enter" || e.key==="," || e.key===";") {
+        e.preventDefault();
+        let val = catInput.value.trim();
+        if(val && !categories.includes(val)) {
+          categories.push(val);
+          catInput.value = "";
+          catSuggest.innerHTML = '';
+          refreshChips();
+        }
+      }
+    });
+    catInput.addEventListener("blur", ()=>{setTimeout(()=>catSuggest.style.display="none",180);});
+    // On chip area click, focus input
+    catChips.onclick = ()=>{catInput.focus()};
+
+    // --- Cover image as local preview ---
+    let coverImage = "";
+    document.getElementById("coverInput").addEventListener("change", function(e){
+      let file = e.target.files[0];
+      if(!file){coverImage="";document.getElementById("coverPreview").style.display="none";updatePreview();return;}
+      let r = new FileReader();
+      r.onload = function(evt){
+        coverImage = evt.target.result;
+        let coverPrev = document.getElementById("coverPreview");
+        coverPrev.src = coverImage;
+        coverPrev.style.display = "block";
+        updatePreview();
+      }
+      r.readAsDataURL(file);
+    });
+
+    // --- Banner/Display Images ---
+    let bimg = "", imageData = "";
+    document.getElementById("Bimg").addEventListener("change", function(e){
+      const file = e.target.files[0];
+      if(!file){bimg="";document.getElementById("bannerPreview").style.display="none";return;}
+      const r = new FileReader();
+      r.onload = function(evt){
+        bimg = evt.target.result;
+        const preview = document.getElementById("bannerPreview");
+        preview.src = bimg; preview.style.display="block";
+      }
+      r.readAsDataURL(file);
+    });
+    document.getElementById("imgInput").addEventListener("change", function(e){
+      const file = e.target.files;
+      if(!file){imageData="";document.getElementById("preview").style.display="none";return;}
+      const r = new FileReader();
+      r.onload=function(evt){
+        imageData=evt.target.result;
+        const preview = document.getElementById("preview");
+        preview.src = imageData; preview.style.display="block";
+      }
+      r.readAsDataURL(file);
+    });
+
+    // ---- Block content logic (same as before) ----
+    let contentBlocks = [];
+    document.getElementById("addBlockBtn").onclick = function () {
+      let type = document.getElementById("contentType").value;
+      let block = null;
+      if (type === "rich") {
+        block = {
+          t: "s",
+          st: document.getElementById("subTitle").value,
+          v: quill.root.innerHTML,
+        };
+        document.getElementById("subTitle").value = "";
+        quill.setContents([]);
+      } else if (type === "math") {
+        block = {
+          t: "math",
+          v: document.getElementById("mathInput").value,
+        };
+        document.getElementById("mathInput").value = "";
+        document.getElementById("mathPreview").innerHTML = "";
+      } else if (type === "img") {
+        if (!imgContentData) {
+          alert("Please upload an image for this block.");
+          return;
+        }
+        block = {
+          t: "img",
+          v: imgContentData,
+        };
+        document.getElementById("imgContentInput").value = "";
+        document.getElementById("imgContentPreview").style.display = "none";
+        imgContentData = "";
+      } else if (type === "table") {
+        block = {
+          t: "table",
+          v: document.getElementById("tableInput").value,
+        };
+        document.getElementById("tableInput").value = "";
+        document.getElementById("tablePreview").innerHTML = "";
+      }
+      if (block) {
+        contentBlocks.push(block);
+        renderBlocksList();
+        updatePreview();
+      }
+    };
+
+    function renderBlocksList() {
+      document.getElementById("blocksList").innerHTML = contentBlocks
+        .map((block, i) => {
+          let html = "";
+          if (block.t === "s") {
+            html = `<div><b>Subtitle:</b> ${block.st}<div class="block-preview">${block.v}</div>
+            <button type="button" class="block-remove" onclick="removeBlock(${i})">Remove</button></div>`;
+          }
+          if (block.t === "math") {
+            html = `<div><b>Math:</b> <span class="block-preview" id="mathBlockPreview${i}"></span>
+            <button type="button" class="block-remove" onclick="removeBlock(${i})">Remove</button></div>`;
+          }
+          if (block.t === "img") {
+            html = `<div><b>Image Block</b> <span class="block-preview"><img src="${block.v}" alt="Content Image"></span>
+            <button type="button" class="block-remove" onclick="removeBlock(${i})">Remove</button></div>`;
+          }
+          if (block.t === "table") {
+            const rows = block.v.trim().split("\n").map((row) => row.split(","));
+            let tableHtml = "<table><tbody>";
+            rows.forEach((row, j) => {
+              tableHtml +=
+                "<tr>" +
+                row
+                  .map((cell) =>
+                    j === 0 ? `<th>${cell.trim()}</th>` : `<td>${cell.trim()}</td>`
+                  )
+                  .join("") +
+                "</tr>";
+            });
+            tableHtml += "</tbody></table>";
+            html = `<div><b>Table Block</b> <span class="block-preview">${tableHtml}</span>
+            <button type="button" class="block-remove" onclick="removeBlock(${i})">Remove</button></div>`;
+          }
+          return html;
+        })
+        .join("");
+      contentBlocks.forEach((block, i) => {
+        if (block.t === "math") {
+          try {
+            katex.render(block.v, document.getElementById("mathBlockPreview" + i), {
+              throwOnError: false,
+              displayMode: true,
+            });
+          } catch (err) {
+            document.getElementById("mathBlockPreview" + i).innerHTML = `<span style="color:#ff6f6f;">Invalid LaTeX: ${err.message}</span>`;
+          }
+        }
+      });
+    }
+    window.removeBlock = function (i) {
+      contentBlocks.splice(i, 1);
+      renderBlocksList();
+      updatePreview();
+    };
+
+    // Math and table preview events
+    document.getElementById("mathInput").addEventListener("input", function () {
+      const el = document.getElementById("mathPreview");
+      try {
+        katex.render(this.value, el, { throwOnError: false, displayMode: true });
+      } catch (err) {
+        el.innerHTML = `<span style="color:#ff6f6f;">Invalid LaTeX: ${err.message}</span>`;
+      }
+    });
+    document.getElementById("tableInput").addEventListener("input", function () {
+      const csv = this.value.trim();
+      const rows = csv.split("\n").map((row) => row.split(","));
+      let html = "<table><tbody>";
+      rows.forEach((row, i) => {
+        html +=
+          "<tr>" +
+          row
+            .map((cell) =>
+              i === 0 ? `<th>${cell.trim()}</th>` : `<td>${cell.trim()}</td>`
+            )
+            .join("") +
+          "</tr>";
+      });
+      html += "</tbody></table>";
+      document.getElementById("tablePreview").innerHTML = html;
+    });
+
+    // --- Live Preview logic ---
+    function updatePreview() {
+      let t = document.querySelector('[name="title"]').value.trim();
+      let topic = document.querySelector('[name="tp"]').value.trim();
+      let mt = document.querySelector('[name="mt"]').value.trim();
+      let year = yInput.value;
+      let abs = absInput.value.trim();
+      const prev = document.getElementById("livePreview");
+      // hide if nothing
+      if (!t && !mt && categories.length==0 && !coverImage && !abs) { prev.style.display="none";return;}
+      // else update card
+      prev.innerHTML = `
+        <div class="preview-title">${t || mt || "(untitled paper)"}</div>
+        <div><span class="preview-label">Topic:</span> ${topic||"-"}</div>
+        <div><span class="preview-label">Year:</span> ${year||"-"}</div>
+        <div><span class="preview-label">Categories:</span>
+          <span class="preview-chips">${categories.map(c=>`<span class="preview-chip">${c}</span>`).join("")}</span>
+        </div>
+        ${coverImage ? `<img src="${coverImage}" class="preview-cover" alt="Cover Preview">`:""}
+        ${abs ? `<div style="margin-top:11px;"><span class="preview-label">Abstract:</span><span>${abs}</span></div>`:""}
+      `;
+      prev.style.display = "block";
+    }
+    document.querySelector('[name="title"]').addEventListener("input",updatePreview);
+    document.querySelector('[name="mt"]').addEventListener("input",updatePreview);
+    document.querySelector('[name="tp"]').addEventListener("input",updatePreview);
+    yInput.addEventListener("input",updatePreview);
+    absInput.addEventListener("input",updatePreview);
+
+    // --- Image block content input ---
+    let imgContentData = "";
+    document
+      .getElementById("imgContentInput")
+      .addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) {
+          imgContentData = "";
+          document.getElementById("imgContentPreview").style.display = "none";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          imgContentData = evt.target.result;
+          const imgContentPreview = document.getElementById("imgContentPreview");
+          imgContentPreview.src = imgContentData;
+          imgContentPreview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      });
+
+    // --- Undo toast and add logic ---
+    let lastAdded = null;
+    function showToast(msg, canUndo=false) {
+      let toast = document.getElementById("toast");
+      toast.innerHTML = `<i class="fa-solid fa-check-circle"></i> ${msg}`;
+      if(canUndo) {
+        let undoBtn = document.createElement("button");
+        undoBtn.className = "undo-btn";
+        undoBtn.innerHTML = 'Undo';
+        undoBtn.onclick = function(){undoLast();};
+        toast.appendChild(undoBtn);
+      }
+      toast.classList.add("show");
+      setTimeout(()=>{ toast.classList.remove("show"); }, canUndo?6000:3200);
+    }
+    function undoLast(){
+      let all = JSON.parse(localStorage.getItem('papersUndoList')||'[]');
+      if(lastAdded){ 
+        all = all.filter(entry=>entry.id!==lastAdded.id);
+        localStorage.setItem('papersUndoList',JSON.stringify(all));
+        showToast("Addition undone!");
+      }
+    }
+    document.getElementById("paperForm").onsubmit = function (e) {
+      e.preventDefault();
+      if (categories.length===0) { showToast("Please add at least one category."); return;}
+      if (contentBlocks.length === 0) {
+        showToast("Add at least one content block.");
+        return;
+      }
+      const form = e.target;
+      let id = Date.now();
+      let data = {
+        id,
+        pid: form.pid.value,
+        topic: form.tp.value,
+        main_title: form.mt.value,
+        date: form.dt.value,
+        year: yInput.value,
+        categories: [...categories],
+        abstract: absInput.value,
+        title: form.title.value,
+        cover: coverImage,
+        bimg: bimg,
+        img: imageData,
+        ct: contentBlocks
+      };
+      let arr = JSON.parse(localStorage.getItem('papersUndoList')||'[]');
+      arr.push(data);
+      localStorage.setItem('papersUndoList',JSON.stringify(arr));
+      lastAdded = data;
+      showToast("Paper added! You can undo.", true);
+      // Reset
+      form.reset();
+      yInput.value = new Date().getFullYear();
+      coverImage = "";
+      document.getElementById("coverPreview").style.display = "none";
+      bimg = ""; imageData = ""; imgContentData = "";
+      document.getElementById("bannerPreview").style.display = "none";
+      document.getElementById("preview").style.display = "none";
+      document.getElementById("imgContentPreview").style.display = "none";
+      categories = []; refreshChips();
+      contentBlocks = []; renderBlocksList();
+      absInput.value = "";
+      updatePreview();
+      document.getElementById("subTitle").value = "";
+      document.getElementById("mathInput").value = "";
+      document.getElementById("mathPreview").innerHTML = "";
+      document.getElementById("tableInput").value = "";
+      document.getElementById("tablePreview").innerHTML = "";
+      quill.setContents([]);
+    };
+  </script>
+</body>
+</html>

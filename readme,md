@@ -1,0 +1,89 @@
+PaperFlow
+Effortless Research Paper Management Platform
+
+PaperFlow is a modern web application for organizing, submitting, and previewing research papers. It supports rich formatting, mathematical formulas (KaTeX), image uploads, category chips with autocomplete, live preview, and smooth undo actions—ideal for academic teams and individuals.
+
+Features
+Add and manage research papers easily
+
+Rich content blocks (Quill editor for text, math (KaTeX), images, tables)
+
+Upload cover, banner, and display images
+
+Abstract/description field with word count
+
+Tag papers with multiple categories (chip input with autocomplete)
+
+Live preview card updates as you type
+
+Undo newly added paper via toast notification
+
+Responsive, modern UI
+
+Tech Stack
+HTML, CSS, JavaScript (Vanilla)
+
+Quill.js for rich text editing
+
+KaTeX for math rendering
+
+FontAwesome for icons
+
+Getting Started
+You can run PaperFlow locally with zero backend for demo purposes; papers will be stored in browser localStorage.
+If you want to enable a JSON or RESTful backend (e.g., with json-server), see below.
+
+1. Clone the Repository
+bash
+git clone https://github.com/MOreshhhhh/PaperFlow.git
+cd PaperFlow
+2. Install a Simple HTTP Server (for local development)
+You must run the files via server (not "file://") due to Quill and AJAX.
+
+For Node.js users:
+
+bash
+npm install -g http-server
+http-server
+Or use Python (if installed):
+
+bash
+# Python 3:
+python -m http.server 8000
+3. Open in Browser
+Visit:
+
+text
+http://localhost:8080
+or
+
+text
+http://localhost:8000
+(Port depends on the server you used)
+
+4. JSON Backend (Optional, For Persistence)
+If you want persistence and REST features, install json-server:
+
+bash
+npm install -g json-server
+json-server --watch db.json --port 3000
+Ensure your form.html and display.html use endpoints like http://localhost:3000/papers.
+
+Usage
+form.html — Add a new research paper, including details, abstract, images, blocks, categories.
+
+display.html — View and manage the list of papers added.
+
+All uploads and data are stored locally (unless using json-server).
+
+Development
+All dependencies (Quill, KaTeX, FontAwesome) are loaded via CDN.
+
+No build step is required for vanilla usage.
+
+Code is modular and easy to extend.
+
+For production, integrate with your preferred backend API.
+
+Contributing
+Pull requests are welcome! Please open an issue if you have improvement ideas or find a bug.
